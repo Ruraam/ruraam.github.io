@@ -228,12 +228,13 @@ footer p{border-top:1px solid #263449;padding-top:20px}
     if(!response.ok)return;
     const repos=await response.json();
     if(!Array.isArray(repos))return;
-    const byName=new Map(repos.map(r=>[r.name,r.stargazers_count]));
+    const own=repos.filter(r=>!r.fork);
+    const byName=new Map(own.map(r=>[r.name,r.stargazers_count]));
     document.querySelectorAll('[data-stars]').forEach(el=>{
       const count=byName.get(el.dataset.stars);
       if(typeof count==='number')el.textContent=count;
     });
-    const total=repos.reduce((sum,r)=>sum+(r.stargazers_count||0),0);
+    const total=own.reduce((sum,r)=>sum+(r.stargazers_count||0),0);
     document.getElementById('total-stars').textContent=total;
     const status=document.getElementById('status');
     status.dataset.fr='Étoiles GitHub actualisées en direct ; versions : instantané du 30 décembre 2026.';
